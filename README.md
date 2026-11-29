@@ -1,10 +1,10 @@
 <!-- mcp-name: io.github.mqfarooqi1/agentic-rag-mcp -->
 
-# <img src="https://raw.githubusercontent.com/mqfarooqi1/agentic-rag-mcp/main/site/logo.svg" alt="" width="44" align="top"> agentic-rag-mcp
+# <a href="https://mqfarooqi1.github.io/agentic-rag-mcp/"><img src="https://raw.githubusercontent.com/mqfarooqi1/agentic-rag-mcp/main/site/logo.svg" alt="agentic-rag-mcp website" width="44" align="top"></a> agentic-rag-mcp
 
 **Semantic search over your own documents, for agents that search more than once.**
 
-[![PyPI](https://img.shields.io/pypi/v/agentic-rag-mcp.svg)](https://pypi.org/project/agentic-rag-mcp/)
+[![PyPI](https://img.shields.io/pypi/v/agentic-rag-mcp?label=PyPI&logo=pypi&logoColor=white)](https://pypi.org/project/agentic-rag-mcp/)
 [![CI](https://github.com/mqfarooqi1/agentic-rag-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/mqfarooqi1/agentic-rag-mcp/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
 ![MCP 2.3](https://img.shields.io/badge/MCP-2.3-7C3AED.svg)
