@@ -4,8 +4,24 @@ __pycache__/
 .venv/
 venv/
 env/
+*.egg-info/
+dist/
+build/
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+
+# CI resolves dependencies fresh on every run, so a new release of mcp or
+# fastembed that breaks this package fails a build instead of a user's install.
+uv.lock
+
+# Local notes
+.listing-checklist.md
 
 # OS / editor
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Local tool settings
+.claude/

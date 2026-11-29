@@ -1,6 +1,0 @@
-numpy
-faiss-cpu
-sentence-transformers
-mcp
-anthropic
-pydantic
