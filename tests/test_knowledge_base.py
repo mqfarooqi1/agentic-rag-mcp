@@ -88,6 +88,26 @@ def test_stale_caches_are_pruned(docs: Path, isolated_env: Path) -> None:
     assert len(list((isolated_env / "vectors").glob("*.npy"))) == 1
 
 
+def test_unremovable_stale_cache_does_not_break_indexing(
+    docs: Path, isolated_env: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    KnowledgeBase(docs, embedder=HashEmbedder())
+    [stale] = (isolated_env / "vectors").glob("*.npy")
+    unlink = Path.unlink
+
+    def unlink_unless_stale(path: Path, *args, **kwargs) -> None:
+        if path == stale:
+            raise PermissionError("cache file is in use")
+        unlink(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "unlink", unlink_unless_stale)
+    (docs / "notes.rst").write_text("Gamma caches nothing now.", encoding="utf-8")
+    kb = KnowledgeBase(docs, embedder=HashEmbedder())
+    assert kb.from_cache is False
+    assert kb.search("database migration", k=1)[0].chunk.source == "guides/beta.txt"
+    assert KnowledgeBase(docs, embedder=HashEmbedder()).from_cache is True
+
+
 def test_an_unwritable_cache_does_not_break_indexing(
     docs: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
