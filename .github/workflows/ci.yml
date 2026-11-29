@@ -1,0 +1,123 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The embedding model is downloaded here once per OS and then restored from
+  # the Actions cache, instead of fetched from Hugging Face on every job.
+  FASTEMBED_CACHE_PATH: ${{ github.workspace }}/.fastembed-cache
+  HF_HUB_DISABLE_SYMLINKS_WARNING: "1"
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / py${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Oldest and newest supported Python on every OS, and every version
+        # in between on Linux.
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.11", "3.14"]
+        include:
+          - os: ubuntu-latest
+            python: "3.12"
+          - os: ubuntu-latest
+            python: "3.13"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Set up Python
+        run: uv python install ${{ matrix.python }}
+      - name: Install
+        run: uv sync --all-extras --python ${{ matrix.python }}
+      - uses: actions/cache@v4
+        with:
+          path: .fastembed-cache
+          key: fastembed-${{ runner.os }}-all-MiniLM-L6-v2
+      - name: Test, including the real model over stdio
+        run: uv run --python ${{ matrix.python }} pytest -q
+
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --all-extras
+      - run: uv run ruff check src tests examples
+
+  package:
+    name: build, inspect and install the wheel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Build
+        run: uv build
+      - name: Check the artifacts render on PyPI
+        run: uvx twine check dist/*
+      - name: The wheel declares its dependencies and ships the demo docs
+        run: |
+          python3 - <<'PY'
+          import glob, zipfile
+          wheel = zipfile.ZipFile(glob.glob("dist/*.whl")[0])
+          names = wheel.namelist()
+          meta = wheel.read(next(n for n in names if n.endswith("METADATA"))).decode()
+          # A misplaced table in pyproject.toml can silently drop every
+          # dependency, and twine check passes such a wheel. Check directly.
+          needed = ["mcp", "fastembed", "faiss-cpu", "numpy", "pydantic"]
+          missing = [d for d in needed if f"Requires-Dist: {d}" not in meta]
+          assert not missing, f"wheel does not declare: {missing}"
+          docs = [n for n in names if "/demo_docs/" in n]
+          assert len(docs) == 5, f"expected 5 demo docs, found {docs}"
+          print("declares", needed, "and ships", len(docs), "demo docs")
+          PY
+      - uses: actions/cache@v4
+        with:
+          path: .fastembed-cache
+          key: fastembed-${{ runner.os }}-all-MiniLM-L6-v2
+      - name: A clean environment can install and run it
+        run: |
+          uv venv /tmp/fresh
+          uv pip install --python /tmp/fresh dist/*.whl
+          /tmp/fresh/bin/agentic-rag-mcp --version
+          /tmp/fresh/bin/agentic-rag-mcp search "what happens to records that keep failing" -k 1
+
+  measure:
+    name: retrieval measurement
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      # Core dependencies only: this also proves the package works without
+      # the optional Anthropic SDK.
+      - run: uv sync
+      - uses: actions/cache@v4
+        with:
+          path: .fastembed-cache
+          key: fastembed-${{ runner.os }}-all-MiniLM-L6-v2
+      - name: Single search against planned queries
+        run: |
+          for k in 2 4; do
+            {
+              echo "### k = $k"
+              echo '```'
+              uv run agentic-rag-mcp eval -k "$k"
+              echo '```'
+            } | tee -a "$GITHUB_STEP_SUMMARY"
+          done

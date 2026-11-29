@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Agentic RAG">
+  <title>Agentic RAG</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14a896"/>
+      <stop offset="1" stop-color="#0a6158"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+
+  <!-- two pages, the back one fainter -->
+  <rect x="12" y="10" width="25" height="31" rx="3.5" fill="#ffffff" opacity="0.5"/>
+  <rect x="17" y="14" width="25" height="31" rx="3.5" fill="#ffffff"/>
+  <g stroke="#0a6158" stroke-width="2.3" stroke-linecap="round">
+    <line x1="22" y1="21.5" x2="37" y2="21.5"/>
+    <line x1="22" y1="27" x2="37" y2="27"/>
+    <line x1="22" y1="32.5" x2="30" y2="32.5"/>
+  </g>
+
+  <!-- the lens, with a search-again loop inside it -->
+  <line x1="46.8" y1="46.8" x2="53.5" y2="53.5" stroke="#ffd33d" stroke-width="4.6" stroke-linecap="round"/>
+  <circle cx="40" cy="40" r="9.5" fill="#0a6158" stroke="#ffd33d" stroke-width="3.4"/>
+  <path d="M44.2 40.4 A4.3 4.3 0 1 1 41.6 36.1" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+  <path d="M39.9 34.4 L42.2 36.0 L40.2 38.0" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

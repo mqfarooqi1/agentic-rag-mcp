@@ -1,0 +1,39 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.mqfarooqi1/agentic-rag-mcp",
+  "title": "Agentic RAG",
+  "description": "Semantic search over your own Markdown and text files, for agents that search more than once",
+  "version": "0.1.0",
+  "websiteUrl": "https://mqfarooqi1.github.io/agentic-rag-mcp/",
+  "repository": {
+    "url": "https://github.com/mqfarooqi1/agentic-rag-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "agentic-rag-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "valueHint": "command",
+          "value": "serve",
+          "description": "Start the MCP server on stdio.",
+          "isRequired": true
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "AGENTIC_RAG_DOCS",
+          "description": "Folder of .md, .txt or .rst files to index. Without it the bundled demo documents are served.",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}

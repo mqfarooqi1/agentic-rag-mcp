@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agentic-rag-mcp - semantic search over your own documents, for agents that search more than once</title>
+<meta name="description" content="An MCP server that indexes your Markdown and text files locally and gives an agent search tools it can call as many times as a question needs, with a measured comparison against single-shot retrieval.">
+<link rel="canonical" href="https://mqfarooqi1.github.io/agentic-rag-mcp/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="agentic-rag-mcp">
+<meta property="og:description" content="Semantic search over your own documents, for agents that search more than once. Local embeddings, three read-only MCP tools, and a measurement of when one search is not enough.">
+<meta property="og:url" content="https://mqfarooqi1.github.io/agentic-rag-mcp/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<meta property="og:image" content="https://mqfarooqi1.github.io/agentic-rag-mcp/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="agentic-rag-mcp: semantic search over your own documents, for agents that search more than once.">
+</head>
+<body>
+
+<nav class="nav" aria-label="Primary">
+  <div class="nav-inner">
+    <a class="nav-brand" href="#top">
+      <img src="logo.svg" alt="" width="26" height="26">
+      <span>Agentic RAG</span>
+    </a>
+    <div class="nav-links">
+      <a href="#start">Start</a>
+      <a href="#why">Why</a>
+      <a href="#measured">Measured</a>
+      <a href="#tools">Tools</a>
+      <a href="#agents">Agents</a>
+      <a href="#limits">Limits</a>
+      <a href="#docs">Docs</a>
+      <a href="https://github.com/mqfarooqi1/agentic-rag-mcp">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header id="top">
+  <div class="wrap">
+    <div class="hero">
+      <img class="hero-logo" src="logo.svg" alt="" width="72" height="72">
+      <div>
+        <h1>agentic-rag-mcp</h1>
+        <p class="tagline">Semantic search over your own documents, for agents that search more than once.</p>
+      </div>
+    </div>
+
+    <div class="badges">
+      <a href="https://pypi.org/project/agentic-rag-mcp/"><img src="https://img.shields.io/pypi/v/agentic-rag-mcp.svg" alt="PyPI version"></a>
+      <a href="https://github.com/mqfarooqi1/agentic-rag-mcp/actions/workflows/ci.yml"><img src="https://github.com/mqfarooqi1/agentic-rag-mcp/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+      <img src="https://img.shields.io/badge/python-3.11%2B-blue.svg" alt="Python 3.11+">
+      <img src="https://img.shields.io/badge/MCP-2.3-7C3AED.svg" alt="MCP 2.3">
+      <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT licence">
+    </div>
+
+    <div class="cta">
+      <a class="btn btn-primary" href="https://github.com/mqfarooqi1/agentic-rag-mcp">View on GitHub</a>
+      <a class="btn btn-secondary" href="https://pypi.org/project/agentic-rag-mcp/">PyPI</a>
+      <a class="btn btn-secondary" href="https://registry.modelcontextprotocol.io/?search=agentic-rag">MCP Registry</a>
+      <a class="btn btn-secondary" href="#measured">The measurement</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="start">
+  <h2>Start in one line</h2>
+  <pre><code>uvx agentic-rag-mcp serve --docs ~/notes</code></pre>
+  <p>Or add it to Claude Code:</p>
+  <pre><code>claude mcp add notes -- uvx agentic-rag-mcp serve --docs /absolute/path/to/notes</code></pre>
+  <p>Or to Claude Desktop, in <code>claude_desktop_config.json</code>:</p>
+  <pre><code>{
+  "mcpServers": {
+    "notes": {
+      "command": "uvx",
+      "args": ["agentic-rag-mcp", "serve", "--docs", "/absolute/path/to/notes"]
+    }
+  }
+}</code></pre>
+  <p>
+    It indexes every <code>.md</code>, <code>.txt</code> and <code>.rst</code> file under the
+    folder and hands the client three search tools. Leave out <code>--docs</code> and it serves
+    a small bundled demo corpus, so you can try it before pointing it at anything of yours.
+  </p>
+  <p>
+    The first search downloads a 90&nbsp;MB embedding model once. To do that, and build the
+    index, before a client is waiting on it:
+  </p>
+  <pre><code>uvx agentic-rag-mcp index --docs ~/notes</code></pre>
+</section>
+
+<section id="why">
+  <h2>Why agentic retrieval</h2>
+  <p>
+    Naive RAG searches once: embed the question, take the top few chunks, answer. That works
+    until a question has two parts living in two places. <em>"How do I authenticate after the
+    3.0 change, and is the old way still supported?"</em> needs the migration guide and the
+    changelog, and a single top-k search often returns one and misses the other.
+  </p>
+  <p>
+    Agentic RAG gives the model the search tool instead. It searches, reads what came back,
+    notices that half the question is still open, and searches again with a sharper query.
+  </p>
+
+  <div class="grid">
+    <div class="card">
+      <h3>The client is the agent</h3>
+      <p>Through MCP, Claude does the searching itself. This server needs no API key: it
+        answers searches and nothing else.</p>
+    </div>
+    <div class="card">
+      <h3>Indexing stays local</h3>
+      <p>Embeddings run on your machine through ONNX Runtime. No document is uploaded to build
+        or search the index.</p>
+    </div>
+    <div class="card">
+      <h3>No PyTorch</h3>
+      <p>The same all-MiniLM-L6-v2 model, with vectors identical to sentence-transformers, at a
+        fraction of the install. The whole environment measures 308&nbsp;MB.</p>
+    </div>
+    <div class="card">
+      <h3>Fast to restart</h3>
+      <p>Embeddings are cached on disk, keyed by a hash of every chunk, so a stale vector is
+        never served and an unchanged corpus loads instantly.</p>
+    </div>
+  </div>
+
+  <div class="note">
+    Indexing is local, but answering is not: the chunks an agent reads become part of its
+    conversation, and so reach whichever model provider the client uses.
+  </div>
+</section>
+
+<section id="measured">
+  <h2>Measured, not asserted</h2>
+  <p>
+    Does one search actually miss things? Nine questions over the demo documents, each listing
+    the facts a complete answer needs. A fact counts as retrieved if its phrase appears in a
+    retrieved chunk from the right document. Whether a question needs more than one chunk is
+    computed from the real chunking, not declared.
+  </p>
+
+  <table class="results">
+    <thead>
+      <tr><th>Strategy (2 chunks per search)</th><th>Recall</th><th>2+ chunk questions</th>
+        <th>1 chunk questions</th><th>Complete</th><th>Chunks read</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>One search</td><td>79.6%</td><td>79.2%</td><td>80.0%</td><td>5/9</td><td>2.0</td></tr>
+      <tr><td>One search, twice the chunks</td><td>85.2%</td><td>79.2%</td><td>90.0%</td><td>6/9</td><td>4.0</td></tr>
+      <tr><td>Question split at commas</td><td>79.6%</td><td>79.2%</td><td>80.0%</td><td>5/9</td><td>3.0</td></tr>
+      <tr class="best"><td>Planned sub-queries</td><td>88.9%</td><td>87.5%</td><td>90.0%</td><td>7/9</td><td>2.8</td></tr>
+    </tbody>
+  </table>
+
+  <h3>What it shows</h3>
+  <ul>
+    <li><strong>Better queries beat more chunks on multi-hop questions.</strong> Planned
+      sub-queries reach 87.5% where doubling the budget of one search stays at 79.2%, while
+      reading fewer chunks (2.8 against 4.0).</li>
+    <li><strong>Splitting the question mechanically does not help.</strong> Query planning
+      needs understanding, which is the model's job.</li>
+    <li><strong>Some facts no query found.</strong> "The defaults are 5 and 30" lives in a code
+      signature, which a purely semantic embedding matches poorly. That is where hybrid keyword
+      search would help, and it is the next upgrade.</li>
+  </ul>
+
+  <div class="note caution">
+    <strong>Small numbers.</strong> Nine questions over a 10-chunk corpus show the method, not a
+    benchmark. At 4 chunks per search a single query already reads 40% of the corpus, so the
+    strategies stop being distinguishable.
+  </div>
+
+  <p>Run it yourself. CI reruns it on every push and posts the table to the run summary.</p>
+  <pre><code>agentic-rag-mcp eval -k 2
+agentic-rag-mcp eval -k 2 --agent    # also score a real agent's searches (makes API calls)</code></pre>
+</section>
+
+<section id="tools">
+  <h2>Three tools, all read-only</h2>
+  <table>
+    <thead><tr><th>Tool</th><th>What it returns</th></tr></thead>
+    <tbody>
+      <tr><td><code>kb_search(query, k=4)</code></td>
+        <td>The chunks closest in meaning to the query, each with a cosine score, its source
+          document and a <code>chunk_id</code> to cite.</td></tr>
+      <tr><td><code>kb_fetch(chunk_id)</code></td><td>The full text of one chunk.</td></tr>
+      <tr><td><code>kb_sources()</code></td><td>The indexed documents and the size of the index.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Every tool publishes an output schema, so clients get validated structured results rather
+    than a string to parse. Mistakes an agent can fix, such as an empty query or an unknown
+    chunk id, come back with an explanation it can act on instead of a bare
+    "error executing tool".
+  </p>
+</section>
+
+<section id="agents">
+  <h2>Built-in agents, if you want them</h2>
+  <p>The package also runs the agents itself, with an Anthropic API key:</p>
+  <pre><code>pip install "agentic-rag-mcp[agents]"
+
+agentic-rag-mcp ask "How do I authenticate a SqlSource after 3.0, and is the old way still supported?"
+agentic-rag-mcp ask --naive "..."      # one search, one model call: the fair baseline
+agentic-rag-mcp ask --pipeline "..."   # retriever, synthesizer, verifier</code></pre>
+  <p>
+    The agent loop is one short function, written by hand so the control flow can be read.
+    It runs Claude Opus 5.5 with adaptive thinking and an explicit effort level, caches the
+    growing conversation, and stops loudly: a refusal, running out of tokens or hitting the
+    turn limit raises an error rather than handing on a placeholder as if it were an answer.
+  </p>
+  <p>
+    The pipeline is a fixed workflow, not a swarm: a retriever gathers evidence, a synthesizer
+    drafts, and a verifier with structured output sends unsupported claims back for revision.
+    For a task this well shaped, a script is more predictable and cheaper than agents spawning
+    agents.
+  </p>
+</section>
+
+<section id="limits">
+  <h2>Honest limitations</h2>
+  <ul>
+    <li><strong>Plain text only.</strong> Markdown, text and reStructuredText. PDFs and office
+      documents each need a parser, and a bad extraction quietly poisons retrieval.</li>
+    <li><strong>Semantic search only.</strong> No keyword (BM25) hybrid and no reranker, and the
+      measurement above shows a question it costs.</li>
+    <li><strong>Any edit re-embeds the whole folder.</strong> Fine for documentation; slow for a
+      very large corpus.</li>
+    <li><strong>Exact search over every chunk.</strong> Right for a documentation set, not
+      designed for millions of chunks.</li>
+    <li><strong>stdio only.</strong> There is no HTTP transport, deliberately: an
+      unauthenticated network server would expose your documents to anyone who can reach it.</li>
+  </ul>
+</section>
+
+<section id="docs">
+  <h2>Documentation</h2>
+  <div class="grid">
+    <a class="card" href="https://github.com/mqfarooqi1/agentic-rag-mcp#readme">
+      <h3>README</h3>
+      <p>Install, configure, the design and the trade-offs behind it.</p>
+    </a>
+    <a class="card" href="https://github.com/mqfarooqi1/agentic-rag-mcp/blob/main/CHANGELOG.md">
+      <h3>Changelog</h3>
+      <p>What changed from the original sketch, and why.</p>
+    </a>
+    <a class="card" href="https://github.com/mqfarooqi1/agentic-rag-mcp/blob/main/examples/mcp_client_demo.py">
+      <h3>MCP client example</h3>
+      <p>Drive the server from a script, the same way Claude does.</p>
+    </a>
+    <a class="card" href="https://github.com/mqfarooqi1/agentic-rag-mcp/issues">
+      <h3>Issues</h3>
+      <p>Bugs, questions, and documents that retrieve badly.</p>
+    </a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    MIT licence &middot; <a href="https://github.com/mqfarooqi1">Muhammad Farooqi</a>
+  </div>
+</footer>
+
+</body>
+</html>
