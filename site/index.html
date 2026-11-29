@@ -145,9 +145,11 @@
     computed from the real chunking, not declared.
   </p>
 
+  <p>At two chunks per search, over the 10-chunk index:</p>
+  <div class="table-scroll">
   <table class="results">
     <thead>
-      <tr><th>Strategy (2 chunks per search)</th><th>Recall</th><th>2+ chunk questions</th>
+      <tr><th>Strategy</th><th>Recall</th><th>2+ chunk questions</th>
         <th>1 chunk questions</th><th>Complete</th><th>Chunks read</th></tr>
     </thead>
     <tbody>
@@ -157,6 +159,7 @@
       <tr class="best"><td>Planned sub-queries</td><td>88.9%</td><td>87.5%</td><td>90.0%</td><td>7/9</td><td>2.8</td></tr>
     </tbody>
   </table>
+  </div>
 
   <h3>What it shows</h3>
   <ul>
@@ -183,6 +186,7 @@ agentic-rag-mcp eval -k 2 --agent    # also score a real agent's searches (makes
 
 <section id="tools">
   <h2>Three tools, all read-only</h2>
+  <div class="table-scroll">
   <table>
     <thead><tr><th>Tool</th><th>What it returns</th></tr></thead>
     <tbody>
@@ -193,6 +197,7 @@ agentic-rag-mcp eval -k 2 --agent    # also score a real agent's searches (makes
       <tr><td><code>kb_sources()</code></td><td>The indexed documents and the size of the index.</td></tr>
     </tbody>
   </table>
+  </div>
   <p>
     Every tool publishes an output schema, so clients get validated structured results rather
     than a string to parse. Mistakes an agent can fix, such as an empty query or an unknown

@@ -256,3 +256,8 @@ section { scroll-margin-top: 72px; }
   font-variant-numeric: tabular-nums;
 }
 .results tr.best td { font-weight: 700; }
+
+/* A wide table scrolls inside its own box on a phone, rather than widening
+   the whole page and making every line scroll sideways. */
+.table-scroll { overflow-x: auto; margin: 16px 0; }
+.table-scroll table { margin: 0; min-width: 540px; }
