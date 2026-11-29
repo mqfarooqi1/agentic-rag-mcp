@@ -33,15 +33,15 @@ jobs:
           - os: ubuntu-latest
             python: "3.13"
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
       - name: Set up Python
         run: uv python install ${{ matrix.python }}
       - name: Install
         run: uv sync --all-extras --python ${{ matrix.python }}
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .fastembed-cache
           key: fastembed-${{ runner.os }}-all-MiniLM-L6-v2
@@ -52,8 +52,8 @@ jobs:
     name: lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
       - run: uv sync --all-extras
@@ -63,8 +63,8 @@ jobs:
     name: build, inspect and install the wheel
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
       - name: Build
         run: uv build
       - name: Check the artifacts render on PyPI
@@ -85,7 +85,7 @@ jobs:
           assert len(docs) == 5, f"expected 5 demo docs, found {docs}"
           print("declares", needed, "and ships", len(docs), "demo docs")
           PY
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .fastembed-cache
           key: fastembed-${{ runner.os }}-all-MiniLM-L6-v2
@@ -100,14 +100,14 @@ jobs:
     name: retrieval measurement
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
       # Core dependencies only: this also proves the package works without
       # the optional Anthropic SDK.
       - run: uv sync
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .fastembed-cache
           key: fastembed-${{ runner.os }}-all-MiniLM-L6-v2
