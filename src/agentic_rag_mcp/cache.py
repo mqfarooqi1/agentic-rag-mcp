@@ -107,6 +107,10 @@ def save_vectors(docs_dir: Path, key: str, vecs: np.ndarray) -> Path | None:
 
     prefix = f"{_group(docs_dir)}-"
     for old in target.parent.glob(f"{prefix}*.npy"):
-        if old != target:
+        if old == target:
+            continue
+        try:
             old.unlink(missing_ok=True)
+        except OSError as exc:
+            log.warning("could not prune stale embedding cache %s: %s", old, exc)
     return target
