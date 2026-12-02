@@ -92,6 +92,28 @@
     index, before a client is waiting on it:
   </p>
   <pre><code>uvx agentic-rag-mcp index --docs ~/notes</code></pre>
+  <h3 id="codex">Use with Codex</h3>
+  <p>Install <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> for
+    <code>uvx</code>. Leave <code>AGENTIC_RAG_DOCS</code> unset for the bundled fictional Halyard
+    documents. Run the index command first to warm the model and demo index.</p>
+  <pre><code>uvx "agentic-rag-mcp==0.2.0" index
+codex mcp add agentic_rag -- uvx "agentic-rag-mcp==0.2.0" serve
+codex mcp get agentic_rag</code></pre>
+  <p>Open a new Codex CLI session or restart Codex desktop. Ask Codex to use
+    <code>agentic_rag</code> to find SqlSource authentication in <code>migration_guide.md</code>,
+    then fetch the matching chunk and cite its ID.</p>
+  <details>
+    <summary>Configure a trusted project</summary>
+    <p>Run the <code>uvx</code> index command above and add this to the project's
+      <code>.codex/config.toml</code>.</p>
+    <pre><code>[mcp_servers.agentic_rag]
+command = "uvx"
+args = ["agentic-rag-mcp==0.2.0", "serve"]</code></pre>
+    <p>To use your own files, append <code>"--docs", "C:/Users/you/Knowledge Base"</code> to
+      <code>args</code>, using your absolute folder path. If Codex cannot find <code>uvx</code>, use
+      its full path, such as <code>C:/path/to/uvx.exe</code>, for <code>command</code>. Text the
+      tools return can become part of your Codex conversation.</p>
+  </details>
   <aside class="note" aria-label="Paid setup session">
     <p>
       <strong>Paid setup session.</strong> Get help indexing one document folder on your machine,

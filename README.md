@@ -11,6 +11,7 @@
 ![MIT licence](https://img.shields.io/badge/License-MIT-blue.svg)
 
 [Website](https://mqfarooqi1.github.io/agentic-rag-mcp/) ·
+[Use with Codex](#use-with-codex) ·
 [The measurement](#measured-not-asserted) ·
 [Changelog](CHANGELOG.md)
 
@@ -65,6 +66,41 @@ It is also listed on MCPRush, with its security grade and install steps for
 other clients:
 
 [![Agentic RAG MCP server](https://mcprush.com/badge/agentic-rag-mcp/card.svg)](https://mcprush.com/to/agentic-rag-mcp?ref=badge)
+
+### Use with Codex
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) for `uvx`.
+Leave `AGENTIC_RAG_DOCS` unset to use the five fictional Halyard documents.
+Run the first command before connecting Codex so the embedding model and demo
+index are ready.
+
+```sh
+uvx "agentic-rag-mcp==0.2.0" index
+codex mcp add agentic_rag -- uvx "agentic-rag-mcp==0.2.0" serve
+codex mcp get agentic_rag
+```
+
+Start a new Codex CLI session, or restart Codex desktop after saving the
+configuration. Then try this in Codex.
+
+> Use the `agentic_rag` MCP server to list the bundled sources. Search
+> `migration_guide.md` for how SqlSource authenticates after version 3.0, then
+> fetch the matching chunk and cite its ID.
+
+To configure only one trusted project, run the `uvx` index command above and
+add this to that project's `.codex/config.toml`.
+
+```toml
+[mcp_servers.agentic_rag]
+command = "uvx"
+args = ["agentic-rag-mcp==0.2.0", "serve"]
+```
+
+For your own files, append `"--docs", "C:/Users/you/Knowledge Base"` to `args`,
+substituting your absolute folder path. If Codex cannot find `uvx`, set
+`command` to its full path, such as `C:/path/to/uvx.exe`. Indexing stays on your
+computer. Text returned by the tools can become part of your Codex conversation.
+[Codex MCP configuration](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
 
 ## What runs without an API key, and what needs one
 
