@@ -61,6 +61,11 @@ uvx agentic-rag-mcp index --docs ~/notes
 Prefer pip? `pip install agentic-rag-mcp`, then `agentic-rag-mcp serve --docs ~/notes`.
 From source: `pip install git+https://github.com/mqfarooqi1/agentic-rag-mcp`.
 
+It is also listed on MCPRush, with its security grade and install steps for
+other clients:
+
+[![Agentic RAG MCP server](https://mcprush.com/badge/agentic-rag-mcp/card.svg)](https://mcprush.com/to/agentic-rag-mcp?ref=badge)
+
 ## What runs without an API key, and what needs one
 
 | Piece | What it is | API key? |
