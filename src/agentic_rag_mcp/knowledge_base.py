@@ -12,10 +12,12 @@ the orchestration on top, so the retriever is intentionally the simple part.
 from __future__ import annotations
 
 import threading
+from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
 import faiss
+import numpy as np
 
 from .cache import corpus_key, load_vectors, save_vectors
 from .corpus import CHUNK_OVERLAP, CHUNK_SIZE, DEMO_DOCS_DIR, DOC_SUFFIXES, Chunk, build_chunks
@@ -26,6 +28,10 @@ from .embedding import Embedder, FastEmbedder
 class Hit:
     chunk: Chunk
     score: float
+
+
+class UnknownSourceError(ValueError):
+    """A search named a document outside the indexed source inventory."""
 
 
 class KnowledgeBase:
@@ -64,21 +70,34 @@ class KnowledgeBase:
         self.index = faiss.IndexFlatIP(self.dim)
         self.index.add(vecs)
         self._by_id = {c.chunk_id: c for c in self.chunks}
+        source_indices: dict[str, list[int]] = defaultdict(list)
+        for index, chunk in enumerate(self.chunks):
+            source_indices[chunk.source].append(index)
+        self._source_indices = {
+            name: np.asarray(indices, dtype=np.int64) for name, indices in source_indices.items()
+        }
         # The MCP server may run tool calls on worker threads. Searches are
         # cheap, so one lock around embedding the query is the simple way to
         # avoid depending on the embedder's own thread-safety.
         self._lock = threading.Lock()
 
-    def search(self, query: str, k: int = 4) -> list[Hit]:
+    def search(self, query: str, k: int = 4, *, source: str | None = None) -> list[Hit]:
         query = query.strip()
         if not query:
             raise ValueError("query must not be empty")
         if k < 1:
             raise ValueError("k must be at least 1")
-        k = min(k, len(self.chunks))
+        count = len(self.chunks)
+        params = None
+        if source is not None:
+            indices = self._source_indices.get(source)
+            if indices is None:
+                raise UnknownSourceError(f"unknown indexed source {source!r}")
+            count = len(indices)
+            params = faiss.SearchParameters(sel=faiss.IDSelectorBatch(indices))
         with self._lock:
             q = self._embedder.embed([query])
-            scores, idx = self.index.search(q, k)
+            scores, idx = self.index.search(q, min(k, count), params=params)
         return [
             Hit(self.chunks[i], float(s))
             for s, i in zip(scores[0], idx[0], strict=True)
@@ -89,7 +108,7 @@ class KnowledgeBase:
         return self._by_id.get(chunk_id)
 
     def sources(self) -> list[str]:
-        return sorted({c.source for c in self.chunks})
+        return sorted(self._source_indices)
 
     def stats(self) -> dict:
         return {

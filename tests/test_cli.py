@@ -40,6 +40,23 @@ def test_search_json(docs: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert json.loads(out)[0]["source"] == "guides/beta.txt"
 
 
+def test_search_with_source_scopes_results(docs: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    code, out, _ = run(
+        capsys, "search", "signing keys", "--docs", str(docs),
+        "--source", "guides/beta.txt", "--json",
+    )
+    assert code == 0
+    assert [hit["chunk_id"] for hit in json.loads(out)] == ["guides/beta.txt#0"]
+
+
+def test_search_with_unknown_source_explains_how_to_find_paths(
+    docs: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    code, out, err = run(capsys, "search", "release", "--docs", str(docs), "--source", "beta.txt")
+    assert code == 2 and out == ""
+    assert "unknown indexed source" in err and "agentic-rag-mcp index" in err
+
+
 def test_index_builds_then_reuses_the_cache(docs: Path, capsys: pytest.CaptureFixture[str]) -> None:
     code, out, _ = run(capsys, "index", "--docs", str(docs))
     assert code == 0 and "3 documents" in out and "guides/beta.txt" in out

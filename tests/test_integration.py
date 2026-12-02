@@ -51,6 +51,12 @@ async def test_stdio_end_to_end(model_cache: str) -> None:
         assert found.is_error is not True
         assert "faq.md" in {r["source"] for r in found.structured_content["results"]}
 
+        scoped = await session.call_tool(
+            "kb_search", {"query": "how does SqlSource authenticate", "k": 1,
+                          "source": "migration_guide.md"})
+        assert not scoped.is_error
+        assert scoped.structured_content["results"][0]["source"] == "migration_guide.md"
+
         # An expected error crosses the wire with its explanation intact.
         missing = await session.call_tool("kb_fetch", {"chunk_id": "nope.md#9"})
         assert missing.is_error is True

@@ -190,11 +190,11 @@ agentic-rag-mcp eval -k 2 --agent    # also score a real agent's searches (makes
   <table>
     <thead><tr><th>Tool</th><th>What it returns</th></tr></thead>
     <tbody>
-      <tr><td><code>kb_search(query, k=4)</code></td>
-        <td>The chunks closest in meaning to the query, each with a cosine score, its source
-          document and a <code>chunk_id</code> to cite.</td></tr>
+      <tr><td><code>kb_search(query, k=4, source=None)</code></td>
+        <td>The chunks closest in meaning to the query across the corpus or within the indexed
+          <code>source</code>, with a cosine score and a <code>chunk_id</code> to cite.</td></tr>
       <tr><td><code>kb_fetch(chunk_id)</code></td><td>The full text of one chunk.</td></tr>
-      <tr><td><code>kb_sources()</code></td><td>The indexed documents and the size of the index.</td></tr>
+      <tr><td><code>kb_sources()</code></td><td>The indexed relative paths, counts, and embedding model.</td></tr>
     </tbody>
   </table>
   </div>

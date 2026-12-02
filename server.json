@@ -3,7 +3,7 @@
   "name": "io.github.mqfarooqi1/agentic-rag-mcp",
   "title": "Agentic RAG",
   "description": "Semantic search over your own Markdown and text files, for agents that search more than once",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "websiteUrl": "https://mqfarooqi1.github.io/agentic-rag-mcp/",
   "repository": {
     "url": "https://github.com/mqfarooqi1/agentic-rag-mcp",
@@ -13,7 +13,7 @@
     {
       "registryType": "pypi",
       "identifier": "agentic-rag-mcp",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"

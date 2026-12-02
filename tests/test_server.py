@@ -25,6 +25,8 @@ async def test_three_read_only_tools_with_output_schemas(server: RagServer) -> N
         assert tool.annotations.read_only_hint is True
         assert tool.annotations.destructive_hint is False
         assert tool.output_schema is not None
+        for parameter in tool.input_schema.get("properties", {}).values():
+            assert parameter.get("description")
 
 
 async def test_search_returns_structured_results(server: RagServer) -> None:
@@ -33,6 +35,24 @@ async def test_search_returns_structured_results(server: RagServer) -> None:
     assert data["query"] == "signing keys rotated"
     assert data["results"][0]["source"] == "alpha.md"
     assert set(data["results"][0]) == {"chunk_id", "source", "score", "text"}
+
+
+async def test_source_scoping_ranks_within_the_chosen_file(server: RagServer) -> None:
+    # The same query ranks alpha.md first in a corpus-wide search. Filtering
+    # those top results afterwards would miss the requested source at k=1.
+    result = await server.mcp.call_tool(
+        "kb_search", {"query": "signing keys rotated", "k": 1, "source": "guides/beta.txt"}
+    )
+    assert [hit["chunk_id"] for hit in result.structured_content["results"]] == [
+        "guides/beta.txt#0"
+    ]
+
+
+async def test_source_scoping_points_to_the_inventory_for_unknown_files(server: RagServer) -> None:
+    with pytest.raises(ToolError, match="kb_sources"):
+        await server.mcp.call_tool(
+            "kb_search", {"query": "release", "source": "beta.txt"}
+        )
 
 
 @pytest.mark.parametrize("args,message", [

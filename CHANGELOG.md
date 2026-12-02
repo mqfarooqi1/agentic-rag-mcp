@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+- Scope semantic search to one indexed document with the optional `source`
+  parameter on `kb_search` or `search --source PATH` on the command line.
+  Search ranks within the selected document and returns its original citation
+  IDs. The same search without a source still ranks the full corpus.
+- The MCP tools describe their input and output fields, including how to find
+  an indexed path, pass a citation ID back, and interpret a similarity score.
+- Indexing continues when an obsolete cache file cannot be removed.
+
 ## 0.1.0
 
 The first packaged release. The original weekend build is still here, module

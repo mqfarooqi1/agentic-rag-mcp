@@ -3,7 +3,7 @@ Command line for the server, the index, and the agents.
 
     agentic-rag-mcp serve  [--docs DIR]       MCP server on stdio
     agentic-rag-mcp index  [--docs DIR]       build the cache, show what is indexed
-    agentic-rag-mcp search QUERY [--docs DIR] [-k 4]
+    agentic-rag-mcp search QUERY [--docs DIR] [--source PATH] [-k 4]
     agentic-rag-mcp ask QUESTION [--docs DIR] [--naive | --pipeline]
     agentic-rag-mcp eval   [-k 4] [--agent] [--json]
 
@@ -81,7 +81,14 @@ def _index(args: argparse.Namespace, embedder: Embedder | None) -> int:
 
 
 def _search(args: argparse.Namespace, embedder: Embedder | None) -> int:
-    hits = _kb(args, embedder).search(args.query, k=args.k)
+    from .knowledge_base import UnknownSourceError
+
+    try:
+        hits = _kb(args, embedder).search(args.query, k=args.k, source=args.source)
+    except UnknownSourceError as exc:
+        print(f"agentic-rag-mcp: {exc}. Run 'agentic-rag-mcp index' with the same docs folder.",
+              file=sys.stderr)
+        return 2
     if args.json:
         print(json.dumps([{"chunk_id": h.chunk.chunk_id, "source": h.chunk.source,
                            "score": round(h.score, 4), "text": h.chunk.text} for h in hits],
@@ -191,6 +198,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("search", help="semantic search from the command line")
     p.add_argument("query")
     docs_arg(p)
+    p.add_argument("--source", metavar="PATH", help="exact indexed relative file path")
     p.add_argument("-k", type=int, default=4)
     p.add_argument("--json", action="store_true")
 

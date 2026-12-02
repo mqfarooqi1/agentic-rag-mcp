@@ -130,9 +130,15 @@ retrieval server, point many clients at it.
 
 | Tool | Returns |
 |---|---|
-| `kb_search(query, k=4)` | the closest chunks, each with a cosine score, its source and a `chunk_id` to cite |
+| `kb_search(query, k=4, source=None)` | the closest chunks across the corpus or in one indexed document, each with a cosine score, its source and a `chunk_id` to cite |
 | `kb_fetch(chunk_id)` | the full text of one chunk |
-| `kb_sources()` | the indexed documents and the size of the index |
+| `kb_sources()` | the indexed relative paths, counts, and embedding model |
+
+To search a known file, copy its case-sensitive relative path from
+`kb_sources` or a previous hit into `source`. For example, use
+`{"query":"SqlSource authentication","source":"migration_guide.md","k":2}`
+with the bundled demo corpus. The result uses the same `chunk_id` as a
+corpus-wide search, so you can pass it unchanged to `kb_fetch`.
 
 All three are annotated read-only and publish output schemas, so clients get
 validated structured results. Mistakes an agent can fix, such as an empty query
